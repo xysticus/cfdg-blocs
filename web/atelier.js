@@ -654,43 +654,7 @@ export function monterAtelier(conteneur, progInitial, graineInitiale, surChangem
             selectionner({ type: 'regle', nomRegle: nom });
             notifier(true);
           },
-        }, '+ Règle'),
-        el('button', {
-          type: 'button',
-          class: 'at-btn-sobre',
-          title: 'Créer une nouvelle tour dégradée récursive',
-          onclick: () => {
-            let i = 1;
-            while (prog.regles[`tour_${i}`]) i++;
-            const nom = `tour_${i}`;
-            prog.regles[nom] = {
-              params: [],
-              variantes: [{
-                poids: 1,
-                corps: [
-                  { type: 'appel', nom: 'TRIANGLE', args: [], ajust: { ordonne: false, ops: [] } },
-                  {
-                    type: 'appel',
-                    nom,
-                    args: [],
-                    ajust: {
-                      ordonne: false,
-                      ops: [
-                        { op: 'z', args: [{ type: 'num', val: 1 }] },
-                        { op: 's', args: [{ type: 'num', val: 0.985 }] },
-                        { op: 'b', args: [{ type: 'num', val: 0.035 }] },
-                      ],
-                    },
-                  },
-                ],
-              }],
-            };
-            varianteActiveParRegle[nom] = 0;
-            deplies.add(`r:${nom}`);
-            selectionner({ type: 'regle', nomRegle: nom });
-            notifier(true);
-          },
-        }, '+ Tour')
+        }, '+ Règle')
       )
     );
     zoneArbreDOM.append(barreOutilsArbre);
