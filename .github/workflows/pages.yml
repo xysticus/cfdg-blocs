@@ -1,0 +1,47 @@
+# Publie la page web (web/) sur GitHub Pages. Rien n'est compilé : les fichiers sont seulement copiés.
+# Réglage à faire une fois : Settings → Pages → Source : « GitHub Actions ».
+name: Page web
+
+on:
+  push:
+    branches: [master]
+    paths: ['web/**', 'exemples/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publie:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Teste le moteur
+        run: node --test tests/*.test.js
+
+      - name: Assemble le site
+        run: |
+          mkdir -p _site/exemples/cfdg _site/exemples/imgs
+          cp web/index.html web/style.css web/favicon.svg web/*.js _site/
+          cp exemples/cfdg/*.cfdg _site/exemples/cfdg/
+          cp exemples/imgs/*.jpg _site/exemples/imgs/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # Une pause avant le dépôt : l'archive vient d'être créée et l'API de GitHub ne la voit parfois pas encore
+      - name: Laisse l'archive devenir visible
+        run: sleep 20
+      - id: deploiement
+        uses: actions/deploy-pages@v4

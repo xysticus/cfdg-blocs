@@ -1,0 +1,28 @@
+/*
+	My own vision of
+          [link design:3197] seashelllove [/link]
+	by
+          [link user:minimaleye] minimaleye [/link]
+*/
+startshape compo []
+
+shape compo {
+	seashell [r 30 b 1]
+	seashell [x .5 y 2.4 s .18 r -80 b 1]
+}
+
+shape seashell {
+	sea []
+	seashell [s .9473 r -25.1421 x -.8126 y .1601 z 20]
+	seashell [s .2361  r -85.1421 x -.4421 y -.1653 z 20]
+}
+
+shape sea {
+	compartiment []
+	sea [s .618 r 17.5 x .2411 y .8404  ]
+}
+
+shape compartiment {
+	TRIANGLE []
+	compartiment [s .98 b -.015 z 1]
+}

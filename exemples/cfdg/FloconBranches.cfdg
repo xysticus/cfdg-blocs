@@ -1,0 +1,102 @@
+/*
+    FloconBranches
+    Grille 3x3 de flocons dendritiques à 6 branches symétriques et ramifiées.
+*/
+startshape START
+
+background { hue 212 sat 0.48 b -0.88 }
+
+rule START {
+  3 * { y 1.55 } ligne {}
+}
+
+rule ligne {
+  3 * { x 1.55 } flocon_cellule { hue 198 sat 0.35 b 0.32 }
+}
+
+rule flocon_cellule {
+  // Les 6 bras principaux + cœur hexagonal + anneaux de branches aléatoires symétriques
+  6 * { r 60 } axe_principal {}
+  coeur { z 40 s 0.22 b 0.25 sat -0.15 }
+  dendrite { z 10 b 0.08 }
+}
+
+rule axe_principal {
+  8 * { y 0.095 s 0.94 z 1 b 0.03 } cristal_tige { y 0.05 s 0.095 }
+  pointe { y 0.62 s 0.13 z 12 b 0.3 }
+}
+
+// Variantes aléatoires d'anneaux dendritiques (symétrie D6 préservée à chaque rayon)
+rule dendrite 1.2 {
+  6 * { r 60 } {
+    rameau { y 0.42 r 60 s 0.38 }
+    rameau { y 0.42 r -60 s 0.38 }
+  }
+  dendrite { z 12 s 0.72 b 0.08 sat -0.06 }
+}
+
+rule dendrite 1.0 {
+  6 * { r 60 } {
+    rameau { y 0.50 r 60 s 0.28 }
+    rameau { y 0.50 r -60 s 0.28 }
+    rameau { y 0.30 r 60 s 0.22 }
+    rameau { y 0.30 r -60 s 0.22 }
+  }
+  dendrite { z 12 s 0.68 b 0.09 sat -0.06 }
+}
+
+rule dendrite 0.8 {
+  6 * { r 60 } {
+    plaquette { y 0.36 s 0.16 b 0.15 }
+    rameau { y 0.48 r 60 s 0.24 }
+    rameau { y 0.48 r -60 s 0.24 }
+  }
+  dendrite { z 14 s 0.74 b 0.1 sat -0.08 }
+}
+
+rule dendrite 0.7 {
+  6 * { r 60 } {
+    pointe { y 0.46 r 60 s 0.15 b 0.2 }
+    pointe { y 0.46 r -60 s 0.15 b 0.2 }
+  }
+  dendrite { z 10 s 0.80 b 0.06 }
+}
+
+// Branche secondaire ramifiée avec sous-barbules à ±60°
+rule rameau {
+  5 * { y 0.16 s 0.88 z 1 b 0.04 } cristal_tige { y 0.08 s 0.18 }
+  barbule { y 0.32 r 60 s 0.42 b 0.1 }
+  barbule { y 0.32 r -60 s 0.42 b 0.1 }
+  barbule { y 0.48 r 60 s 0.28 b 0.15 }
+  barbule { y 0.48 r -60 s 0.28 b 0.15 }
+  pointe { y 0.62 s 0.24 z 6 b 0.25 }
+}
+
+rule barbule {
+  4 * { y 0.18 s 0.85 z 1 b 0.05 } cristal_tige { y 0.06 s 0.22 }
+  pointe { y 0.54 s 0.28 z 4 b 0.2 }
+}
+
+rule plaquette {
+  2 * { r 60 } tour_glace {}
+}
+
+rule coeur {
+  2 * { r 60 } tour_glace {}
+  2 * { r 60 } tour_glace { r 30 s 0.68 z 8 b 0.2 }
+}
+
+rule cristal_tige {
+  SQUARE { s 0.55 1.35 }
+  cristal_tige { z 1 s 0.92 b 0.08 sat -0.05 }
+}
+
+rule tour_glace {
+  TRIANGLE {}
+  tour_glace { z 1 s 0.96 b 0.045 sat -0.03 }
+}
+
+rule pointe {
+  TRIANGLE { s 0.65 1.4 }
+  pointe { z 1 s 0.93 b 0.07 sat -0.04 }
+}

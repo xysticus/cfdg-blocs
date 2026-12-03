@@ -1,0 +1,46 @@
+startshape grille(4)
+
+CF::Background = [b -1]
+
+taille() = select(randint(4), .7, .8, .86, .88)
+angle() = select(randint(2), 15, 30)
+
+shape grille(natural dimension) {
+  loop dimension [y 1]  
+	loop dimension [x 1]  fleur []
+}
+
+shape fleur {
+	couleur = rand(360)
+        angleinit = rand(30) 
+        loop 4 [r 30] trois_sommets [s .87 hue 112.3 sat 0.5550 b 0.6731 r angleinit]
+        loop 4 [r 30] trois_sommets [s .85 hue 80 sat 0.4550 b 0.5 r (angle() + angleinit)]
+	flocon  [s .81 r angleinit h couleur sat 1 b 1]
+}
+
+shape flocon {
+  loop 4 [r 30] trois_sommets []
+  flocon [z 50 s taille() r angle() h 107]
+}
+rule {
+  loop 2 [r 60] trois_sommets []
+  flocon [z 50 s taille() r 30 h 105]
+}
+
+shape trois_sommets {
+  tower[]
+  little_tower [r 180 y .291265 s .5]
+  little_tower [r 60 x .25 y -.141745 s .5]
+  little_tower [r 60 x -.25 y -.141745 s .5]
+}
+
+shape tower {
+    TRIANGLE []
+    tower [z 1 s 0.99 b -0.019]
+}
+
+shape little_tower {
+    TRIANGLE []
+    little_tower [z 1 s 0.98 b -0.018]
+}
+

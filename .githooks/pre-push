@@ -1,0 +1,34 @@
+#!/bin/sh
+# Avant chaque push : vérifie l'identité des commits (dépôt public) et lance les tests du moteur.
+# Activé par : git config core.hooksPath .githooks   (à refaire après un clone ; les hooks ne sont pas versionnés par défaut)
+# Pour passer outre (à éviter) : git push --no-verify
+racine="$(git rev-parse --show-toplevel)"
+cd "$racine" || exit 1
+
+# Dépôt public : les commits à pousser doivent avoir pour auteur et committer « xysticus » et l'adresse masquée de GitHub
+# (jamais le vrai nom, ni une adresse personnelle ou professionnelle). Lit sur l'entrée standard les références poussées.
+zero="0000000000000000000000000000000000000000"
+mauvais=""
+while read -r ref_locale sha_locale ref_distante sha_distante; do
+  [ "$sha_locale" = "$zero" ] && continue
+  if [ "$sha_distante" = "$zero" ]; then
+    plage="$sha_locale --not --remotes"
+  else
+    plage="$sha_distante..$sha_locale"
+  fi
+  # shellcheck disable=SC2086
+  mauvais="$mauvais$(git log --format='%h %an <%ae> / %cn <%ce>' $plage | awk '
+    { ok = ($2 == "xysticus" && $3 ~ /@users\.noreply\.github\.com>$/ && $5 == "xysticus" && $6 ~ /@users\.noreply\.github\.com>$/)
+      if (!ok) print }')"
+done
+if [ -n "$mauvais" ]; then
+  echo "pre-push : auteur ou committer non conforme (attendu : xysticus et l'adresse noreply de GitHub) :" >&2
+  echo "$mauvais" >&2
+  exit 1
+fi
+
+if ! node --test tests/*.test.js >/dev/null 2>&1; then
+  echo "pre-push : les tests échouent. Pour voir pourquoi :  node --test tests/*.test.js" >&2
+  exit 1
+fi
+exit 0

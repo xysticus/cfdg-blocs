@@ -1,0 +1,96 @@
+/*
+    Flocons1
+
+    Tower principles borrewed from AK in Voronoi (alt) design 1288
+*/
+startshape START
+
+background { hue 182.4 sat 0.2730 b -.9 }
+
+rule START {
+
+  // manage margins 
+  SQUARE {s 12 .2 x 4.2  alpha -1 }
+  SQUARE {s .2 12 y 4.2 alpha -1 }
+
+  8*{y 1.2} line { } 
+}
+
+rule line {
+  8 * {x 1.2} flocon {r 15 hue 182.4 sat 0.02 b .1}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  quatre_sommets {r 30}
+  quatre_sommets {r 90}
+  flocon {z 50 s .5 r 15}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  flocon {z 50 s .5 r 15}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  quatre_sommets {r 30}
+  quatre_sommets {r 90}
+  flocon {z 50 s .5 r 30}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  flocon {z 50 s .5 r 30}
+}
+
+// suite
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  quatre_sommets {r 30}
+  quatre_sommets {r 90}
+  flocon {z 50 s .7 r 15}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  flocon {z 50 s .7 r 15}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  quatre_sommets {r 30}
+  quatre_sommets {r 90}
+  flocon {z 50 s .7 r 30}
+}
+
+rule flocon {
+  quatre_sommets {}
+  quatre_sommets {r 60}
+  flocon {z 50 s .7 r 30}
+}
+
+rule quatre_sommets {
+  tower{}
+  little_tower{r 180 y .291265 s .5 }
+  little_tower{r 60 x .25 y -.141745 s .5 }
+  little_tower{r 60 x -.25 y -.141745 s .5 }
+}
+
+rule tower {
+    TRIANGLE {}
+    tower {z 1 s 0.99 b 0.0099 }
+}
+
+rule little_tower {
+    TRIANGLE {}
+    little_tower {z 1 s 0.98 b 0.0098 }
+}
+

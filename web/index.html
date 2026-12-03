@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CFDG Atelier — Programmation graphique Context Free</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre-haut">
+    <div class="marque">
+      <h1>CFDG</h1>
+      <select id="select-exemple" class="select-exemple" aria-label="Choisir une œuvre"></select>
+      <button id="btn-sauver" type="button" class="btn" title="Enregistrer dans Mes créations (Ctrl+S)">Sauver</button>
+      <button id="btn-suppr-creation" type="button" class="btn at-btn-danger" hidden title="Supprimer cette création enregistrée">Suppr.</button>
+      <button id="btn-exporter-cfdg" type="button" class="btn" title="Télécharger le fichier .cfdg">Exporter .cfdg</button>
+      <button id="btn-importer-cfdg" type="button" class="btn" title="Ouvrir un fichier .cfdg depuis l'appareil">Ouvrir .cfdg</button>
+      <input id="input-fichier-cfdg" type="file" accept=".cfdg,.txt" hidden>
+      <span id="etat-sauvegarde" class="etat-sauvegarde"></span>
+    </div>
+
+    <div class="outils-haut">
+      <div class="groupe-historique">
+        <button id="btn-undo" type="button" class="btn" disabled title="Annuler (Ctrl+Z)">↶</button>
+        <button id="btn-redo" type="button" class="btn" disabled title="Rétablir (Ctrl+Y / Ctrl+Maj+Z)">↷</button>
+      </div>
+
+      <div class="groupe-graine">
+        <label for="input-graine">Graine</label>
+        <input id="input-graine" type="text" value="FLOCON5" spellcheck="false" autocomplete="off">
+        <button id="btn-alea" type="button" class="btn" title="Nouvelle graine aléatoire">Aléa</button>
+      </div>
+
+      <label class="case-cf" title="Émule le mélange AGG prémultiplié et les taches 2×2 de Context Free">
+        <input id="chk-mode-cf" type="checkbox">
+        <span>Comme Context Free</span>
+      </label>
+
+      <button id="btn-ref" type="button" class="btn" title="Comparer côte à côte avec l'image Context Free d'origine">Référence</button>
+      <button id="btn-reset-vue" type="button" class="btn" title="Recentrer la vue">1:1</button>
+      <button id="btn-reset-projet" type="button" class="btn" title="Revenir au fichier CFDG d'origine sans brouillon">Origine</button>
+      <button id="btn-capture" type="button" class="btn btn-primaire">Capture PNG</button>
+    </div>
+  </header>
+
+  <main class="espace">
+    <aside class="colonne-editeur">
+      <div class="onglets" role="tablist">
+        <button id="onglet-atelier" type="button" class="onglet actif" role="tab">Atelier</button>
+        <button id="onglet-source" type="button" class="onglet" role="tab">Source CFDG</button>
+      </div>
+
+      <section id="vue-atelier" class="panneau-vue panneau-atelier">
+        <div id="conteneur-atelier" class="conteneur-atelier"></div>
+      </section>
+
+      <section id="vue-source" class="panneau-vue" hidden>
+        <textarea id="editeur-source" spellcheck="false" aria-label="Code source CFDG"></textarea>
+      </section>
+
+      <div id="barre-erreur" class="barre-erreur" hidden></div>
+    </aside>
+
+    <div id="separateur" class="separateur" title="Glisser pour redimensionner l'atelier"></div>
+
+    <section class="colonne-visu">
+      <div class="scene-conteneur">
+        <div id="zone-canvas" class="zone-canvas">
+          <canvas id="canvas-gl" width="800" height="800"></canvas>
+        </div>
+        <div id="panneau-ref" class="panneau-ref" hidden>
+          <img id="img-ref" src="exemples/imgs/full_3174.jpg" alt="Référence Context Free">
+          <span id="legende-ref" class="legende-ref">Œuvre originale Context Free Gallery</span>
+        </div>
+      </div>
+
+      <footer class="barre-statut">
+        <span id="infos-stats">Initialisation WebGL 2…</span>
+        <span>Ctrl+Z / Ctrl+Y : annuler/rétablir · Ctrl+S : sauver · Molette : zoom</span>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="interface.js"></script>
+</body>
+</html>

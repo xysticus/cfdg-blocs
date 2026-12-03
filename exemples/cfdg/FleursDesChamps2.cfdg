@@ -1,0 +1,71 @@
+startshape grille(3)
+
+CF::Background = [b -1]
+
+taille() = select(randint(4), .95, .85, .74, .98)
+angle() = select(randint(2), 15, 30)
+
+shape grille(natural dimension) {
+  loop dimension [y 1]  
+	loop dimension [x 1]  fleur []
+}
+
+shape fleur {
+	couleur = rand(180)
+        angleinit = rand(30) 
+	flocon  [r angleinit h couleur sat .6 b 1 a -1]
+}
+
+shape flocon {
+  loop 4 [r 30] trois_sommets []
+  flocon [z 100 s taille() r angle() h 180 sat .08 a .003]
+}
+rule .1 {
+  loop 2 [r 60] trois_sommets []
+  flocon [z 100 s taille() r angle() h 180 sat .08 a .003]
+}
+rule {
+  loop 8 [r 15] trois_sommets []
+  flocon [z 80 s taille() r angle() h 187 sat .08 a .003]
+}
+rule .2 {
+  loop 2 [r 60] trois_sommets []
+  flocon [z 80 s taille() r angle() h 187 sat .08 a .003]
+}
+
+shape trois_sommets {
+  trois_sommets_orig []
+}
+rule .2 {
+  other_trois_sommets []
+}
+
+shape trois_sommets_orig {
+  tower[]
+  little_tower [r 180 y .291265 s .5]
+  little_tower [r 60 x .25 y -.141745 s .5]
+  little_tower [r 60 x -.25 y -.141745 s .5]
+}
+
+shape other_trois_sommets {
+  //tower[]
+  little_tower2 [r 180 y .291265 s .5]
+  little_tower2 [r 60 x .25 y -.141745 s .5]
+  little_tower2 [r 60 x -.25 y -.141745 s .5]
+}
+
+shape tower {
+    TRIANGLE [s 1.1]
+    tower [z 1 s 0.99 b -0.019]
+}
+
+shape little_tower {
+    TRIANGLE []
+    little_tower [z 5 s 0.98 b -0.018]
+}
+
+shape little_tower2 {
+    CIRCLE []
+    little_tower2 [z 2 s 0.98 b 0.018]
+}
+

@@ -1,0 +1,5 @@
+# déploiement : cible et notes locales
+web/deploie.conf
+web/*.local.md
+.vscode/
+node_modules/
