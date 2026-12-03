@@ -692,9 +692,9 @@ export function monterAtelier(conteneur, progInitial, graineInitiale, surChangem
       );
     }
 
-    // 3. Règles non encore affichées (orphelines ou secondaires) + Fonctions globales
+    // 3. Toutes les autres règles, toujours listées (même si elles sont aussi dépliées en sous-arbre ailleurs) + Fonctions globales
     for (const nom of Object.keys(prog.regles)) {
-      if (!reglesVisitees.has(nom)) {
+      if (nom !== nomDepart) {
         listeArbre.append(rendreNoeudRegle(nom, `r:${nom}`, new Set([nom]), reglesVisitees, false));
       }
     }
