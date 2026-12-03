@@ -12,6 +12,54 @@ import { RenduGL } from './rendu_gl.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PRIMITIVES = new Set(['TRIANGLE', 'CIRCLE', 'SQUARE']);
+const MOTS_RESERVES = new Set([
+  'TRIANGLE', 'CIRCLE', 'SQUARE',
+  'startshape', 'background', 'rule', 'shape', 'loop', 'CF',
+  'rand', 'randint', 'select', 'sin', 'cos', 'tan', 'abs', 'sqrt',
+  'floor', 'ceil', 'min', 'max', 'mod', 'pi', 'PI',
+]);
+
+// Renomme une règle dans tout l'AST CFDG (définition, startshape, appels et récursions) en gardant l'ordre des règles
+export function renommerRegleAST(prog, ancienNom, brutNouveau) {
+  if (!prog || !prog.regles[ancienNom]) return null;
+  let nouv = String(brutNouveau ?? '').trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (/^[0-9]/.test(nouv)) nouv = `_${nouv}`;
+  if (!nouv || nouv === ancienNom) return null;
+  if (MOTS_RESERVES.has(nouv) || prog.regles[nouv] || prog.fonctions?.[nouv] || prog.constantes?.[nouv]) {
+    return null;
+  }
+
+  // Conserver l'ordre exact des clés dans prog.regles
+  const nouvellesRegles = Object.create(null);
+  for (const [k, v] of Object.entries(prog.regles)) {
+    nouvellesRegles[k === ancienNom ? nouv : k] = v;
+  }
+  prog.regles = nouvellesRegles;
+
+  if (prog.startshape?.nom === ancienNom) {
+    prog.startshape.nom = nouv;
+  }
+
+  function remplacerDansCorps(corps) {
+    for (const st of corps) {
+      if (st.type === 'appel' && st.nom === ancienNom) {
+        st.nom = nouv;
+      } else if (st.type === 'boucle') {
+        remplacerDansCorps(st.corps);
+      }
+    }
+  }
+
+  for (const r of Object.values(prog.regles)) {
+    for (const v of r.variantes) {
+      remplacerDansCorps(v.corps);
+    }
+  }
+  return nouv;
+}
 const INV_SQRT3 = 1 / Math.sqrt(3);
 const DEMI_INV_SQRT3 = 0.5 / Math.sqrt(3);
 
@@ -459,6 +507,31 @@ export function monterAtelier(conteneur, progInitial, graineInitiale, surChangem
     }, 90);
   }
 
+  let renommageArbre = null; // { cle } : règle en cours de renommage en place dans l'arbre
+  let dernierClicRegle = { nom: null, t: 0 };
+
+  // Renomme une règle partout (AST) et conserve dépliage, variante active et sélection
+  function appliquerRenommage(nom, valeur) {
+    const nouv = renommerRegleAST(prog, nom, valeur);
+    if (!nouv) {
+      rendreArbre();
+      return false;
+    }
+    varianteActiveParRegle[nouv] = varianteActiveParRegle[nom] ?? 0;
+    delete varianteActiveParRegle[nom];
+    const nouvDeplies = new Set();
+    for (const cle of deplies) {
+      nouvDeplies.add(cle.replaceAll(`r:${nom}`, `r:${nouv}`).replaceAll(`>${nom}`, `>${nouv}`));
+    }
+    deplies.clear();
+    for (const c of nouvDeplies) deplies.add(c);
+    selection = { type: 'regle', nomRegle: nouv };
+    rendreArbre();
+    rendreInspecteur();
+    notifier(true);
+    return true;
+  }
+
   function selectionner(nouvelleSel) {
     selection = nouvelleSel;
     rendreArbre();
@@ -796,13 +869,54 @@ export function monterAtelier(conteneur, progInitial, graineInitiale, surChangem
     if (estDepart) badges.push('départ');
     if (regle.variantes.length > 1) badges.push(`${regle.variantes.length} var.`);
 
+    let nomSpan;
+    if (renommageArbre && renommageArbre.cle === cleNoeud) {
+      nomSpan = el('input', {
+        type: 'text',
+        class: 'at-input-renommer at-input-renommer-arbre',
+        value: nomRegle,
+        spellcheck: 'false',
+      });
+      let termine = false;
+      const finir = (valider) => {
+        if (termine) return;
+        termine = true;
+        renommageArbre = null;
+        if (valider) appliquerRenommage(nomRegle, nomSpan.value);
+        else rendreArbre();
+      };
+      nomSpan.addEventListener('click', (e) => e.stopPropagation());
+      nomSpan.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); finir(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finir(false); }
+      });
+      nomSpan.addEventListener('blur', () => finir(true));
+      setTimeout(() => { nomSpan.focus(); nomSpan.select(); }, 0);
+    } else {
+      nomSpan = el('span', {
+        class: 'at-noeud-nom',
+        title: 'Double-clic pour renommer cette règle',
+      }, nomRegle);
+    }
+
     const ligne = el('div', {
       class: `at-noeud-ligne ${estMemeSelection(selection, selRegle) ? 'actif' : ''}`,
-      onclick: () => selectionner(selRegle),
+      onclick: () => {
+        // Le 1er clic reconstruit l'arbre : on détecte nous-mêmes le double-clic
+        const maintenant = Date.now();
+        if (dernierClicRegle.nom === nomRegle && maintenant - dernierClicRegle.t < 450) {
+          dernierClicRegle = { nom: null, t: 0 };
+          renommageArbre = { cle: cleNoeud };
+          selectionner(selRegle);
+          return;
+        }
+        dernierClicRegle = { nom: nomRegle, t: maintenant };
+        selectionner(selRegle);
+      },
     },
       fleche,
       cVignette,
-      el('span', { class: 'at-noeud-nom' }, nomRegle),
+      nomSpan,
       el('span', { class: 'at-noeud-meta' }, badges.join(' · '))
     );
 
@@ -1547,8 +1661,29 @@ export function monterAtelier(conteneur, progInitial, graineInitiale, surChangem
       const nomsRegles = Object.keys(prog.regles);
       const peutSuppr = regle.variantes.length > 1 || (nomsRegles.length > 1 && prog.startshape.nom !== nom);
 
+      const inpRenommer = el('input', {
+        type: 'text',
+        class: 'at-input-renommer',
+        value: nom,
+        spellcheck: 'false',
+        title: 'Renommer cette règle partout où elle est appelée',
+      });
+      const validerRenommage = () => {
+        if (!appliquerRenommage(nom, inpRenommer.value)) inpRenommer.value = nom;
+      };
+      inpRenommer.addEventListener('change', validerRenommage);
+      inpRenommer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); inpRenommer.blur(); }
+        if (e.key === 'Escape') { inpRenommer.value = nom; inpRenommer.blur(); }
+      });
+
       const entete = el('div', { class: 'at-insp-entete' },
-        el('span', { class: 'at-insp-titre' }, regle.variantes.length > 1 ? `${nom} · variante #${vIdx + 1}` : `Règle « ${nom} »`),
+        el('div', { class: 'at-titre-renommable' },
+          inpRenommer,
+          regle.variantes.length > 1
+            ? el('span', { class: 'at-sous-legende' }, `variante #${vIdx + 1}`)
+            : null
+        ),
         el('div', { class: 'at-groupe-btns' },
           prog.startshape.nom !== nom
             ? el('button', {

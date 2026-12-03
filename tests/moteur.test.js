@@ -7,6 +7,7 @@ import { parserCFDG, formaterCFDG, parserExpression } from '../web/cfdg.js';
 import { compilerEtDevelopper } from '../web/moteur.js';
 import { EXEMPLES } from '../web/exemples.js';
 import { Historique, StockageAtelier } from '../web/historique.js';
+import { renommerRegleAST } from '../web/atelier.js';
 
 test('les 8 exemples compilent et supportent un aller-retour AST -> CFDG exact', () => {
   assert.equal(EXEMPLES.length, 8);
@@ -73,4 +74,22 @@ test('StockageAtelier (brouillons et créations personnelles)', () => {
   assert.equal(st.listerCreations().length, 1);
   st.supprimerCreation(c.id);
   assert.equal(st.listerCreations().length, 0);
+});
+
+test('renommerRegleAST met à jour startshape, les appels, les récursions et garde le rendu identique', () => {
+  const src = fs.readFileSync('exemples/cfdg/ArbreEclair.cfdg', 'utf8');
+  const avant = compilerEtDevelopper(src, { graine: 'FOUDRE', tailleCible: 400 });
+
+  const ast = parserCFDG(src);
+  assert.equal(renommerRegleAST(ast, 'eclair', 'SQUARE'), null); // mot réservé refusé
+  assert.equal(renommerRegleAST(ast, 'eclair', 'depart'), null); // collision refusée
+  const nouv = renommerRegleAST(ast, 'eclair', 'branche_foudre');
+  assert.equal(nouv, 'branche_foudre');
+  assert.deepEqual(Object.keys(ast.regles), ['depart', 'branche_foudre', 'segment']);
+
+  assert.equal(renommerRegleAST(ast, 'depart', 'racine'), 'racine');
+  assert.equal(ast.startshape.nom, 'racine');
+
+  const apres = compilerEtDevelopper(formaterCFDG(ast), { graine: 'FOUDRE', tailleCible: 400 });
+  assert.deepEqual(avant.donneesTex, apres.donneesTex);
 });

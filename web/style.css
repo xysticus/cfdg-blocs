@@ -618,6 +618,39 @@ body {
   color: var(--texte);
 }
 
+.at-titre-renommable {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.at-input-renommer {
+  background: var(--fond-surface);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  width: 15ch;
+  max-width: 190px;
+  outline: none;
+}
+
+.at-input-renommer-arbre {
+  width: 14ch;
+  padding: 0 5px;
+  font-weight: 500;
+}
+
+.at-input-renommer:hover,
+.at-input-renommer:focus {
+  border-color: var(--accent-vif);
+  background: var(--fond-champ);
+}
+
 .at-sous-legende {
   font-size: 11px;
   color: var(--texte-doux);
